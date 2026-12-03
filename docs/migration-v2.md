@@ -66,8 +66,11 @@ libraries provide their own types.
 
 Default tests use the repository's original fixtures. External article scanning
 is opt-in through `WECHAT_MARKDOWN_POSTS_DIR` and is supplementary evidence.
-CI verifies the minimum runtime, current Node 22, and current Node 24; checks the
-packed consumer; and audits production dependencies independently.
+CI builds and tests on Node 22.22.2, current Node 22, and current Node 24.
+The Node 22.22.2 job also installs its tarball in a fresh consumer on the
+minimum supported Node version (22.14.0) and checks CommonJS loading,
+rendering, and TypeScript declarations. Production dependencies are audited
+independently.
 
 The local change set does not prove remote rules, OIDC publishing, App access,
 or the first real release. Activate those only after the release runbook's

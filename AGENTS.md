@@ -130,7 +130,7 @@ When addressing code review comments or executing `/gh-address-cr`:
 
 ## 8. Runtime and Release Activation
 
-- Source and test types target Node.js 22; the CI matrix covers 22.14.0, current 22, and current 24. Stable release tooling runs on Node.js 24.
+- Source and test types target Node.js 22. CI builds on 22.22.2, current 22, and current 24. The 22.22.2 job also installs and exercises its tarball on the minimum consumer runtime from `.nvmrc` (22.14.0). Stable release tooling runs on Node.js 24.
 - Required checks are `Verify gate` and `Validate base branch`; the former aggregates the complete build matrix and isolated production audit.
 - Use `GITHUB_TOKEN` by default. No release workflow writes metadata commits or requires a protected-branch bypass.
 - The source-controlled rules proposal is reviewable preparation; do not claim live rules are active without inspecting GitHub after an explicitly authorized activation.
