@@ -79,6 +79,19 @@ jobs:
           npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/packed"
           npm run test:package -- "$RUNNER_TEMP"/packed/*.tgz
 
+      - name: Set up the minimum consumer runtime
+        if: matrix.node == '22.22.2'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Verify the same package on the minimum runtime
+        if: matrix.node == '22.22.2'
+        run: |
+          node -e "require('node:assert/strict').equal(require('./package.json').engines.node, '>=' + process.versions.node)"
+          # npm run prepends the build's node_modules/.bin, which contains npm 12.
+          node scripts/verify-package.mjs "$RUNNER_TEMP"/packed/*.tgz
+
   audit:
     name: Production dependency audit
     runs-on: ubuntu-latest
