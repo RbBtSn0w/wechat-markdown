@@ -1,6 +1,6 @@
 # Agent Constitution: wechat-markdown
 
-Welcome, Agent. This document defines the authoritative, non-negotiable operating constitution, architectural invariants, release protocols, and verification standards for all AI coding agents (Antigravity, Claude, Codex, Copilot, etc.) working on `@rbbtsn0w/wechat-markdown`.
+These rules cover implementation, release, and verification for `@rbbtsn0w/wechat-markdown`.
 
 ---
 
@@ -55,7 +55,7 @@ WeChat Official Account's article rendering engine (mobile Webview) has strict, 
 
 ## 4. Verification & Acceptance Gate (Mandatory)
 
-Before claiming any task, PR, or bugfix is complete, you **must** run and observe clean exit codes on the full verification suite:
+Run the full suite below before declaring code, dependency, build, or automation changes complete. For read-only analysis or documentation-only work, verify affected claims, links, and examples. Keep all required CI checks.
 
 ```bash
 # 1. Static type checking (zero errors allowed)
@@ -78,7 +78,7 @@ npx prettier --check .github/workflows/*.yml .releaserc.json package.json src/ t
 ```
 
 > [!IMPORTANT]
-> **No Mock Claims**: Never state that tests or builds "passed" without executing the command in the shell and inspecting the exit code. If any command fails, you must fix the regression before concluding.
+> Report a pass only after running the check and confirming a zero exit code. Fix and retest regressions introduced here. Identify unrelated failures or missing prerequisites, continue independent checks, and report any unverified results.
 
 ---
 
