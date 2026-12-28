@@ -92,7 +92,8 @@ When authoring or modifying GitHub Actions workflows or automation scripts, agen
 2. **No Interactive CLI Deadlocks**:
    - Every CLI tool invocation in CI (`npx`, `pnpm`, etc.) must pass non-interactive flags (`--yes` or `--frozen-lockfile`).
 3. **No Secret Token Injection in PR Workflows**:
-   - Never inject `NPM_TOKEN` into pull request workflows (`pr-dev-release`). PR workflows do not publish or receive publishing authority.
+   - Never inject `NPM_TOKEN` or registry publishing credentials into pull request workflows (`pr-dev-release`). PR workflows must never publish to npmjs, GitHub Packages, or trigger stable releases.
+   - Same-repository PRs may attach verified, read-only-built preview tarballs to the rolling `pr-preview` GitHub Pre-release in a separate post-verification job (`pr-preview-comment`, gated on same-repo PRs, running no PR code, and using no registry secrets) and remove them on close (`pr-preview-cleanup`).
    - All `npm publish` calls in automated workflows must include `--ignore-scripts` to block lifecycle script code execution during packaging.
 4. **Unambiguous Timezones**:
    - Never use ambiguous timezone abbreviations (e.g. CST). Always pair UTC crons with explicit Beijing time comments (e.g. `# Every Friday at 15:00 Beijing time (UTC+8) -> 07:00 UTC`).
