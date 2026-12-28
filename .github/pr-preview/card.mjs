@@ -46,12 +46,15 @@ export function checksumVerifyCommand(checksumFile = 'SHA256SUMS') {
   return `if command -v sha256sum >/dev/null 2>&1; then sha256sum -c ${checksumFile}; else shasum -a 256 -c ${checksumFile}; fi`;
 }
 
-function stableRevertLine(stableBaseline) {
+function stableRevertBlock(stableBaseline) {
   const label = stableBaseline ? `stable (${stableBaseline})` : 'latest stable';
   return [
-    `# Switch back to ${label} anytime:`,
+    `Switch back to ${label} anytime:`,
+    '',
+    '```bash',
     `npm install --ignore-scripts ${PACKAGE_NAME}@latest`,
-  ].join('\n');
+    '```',
+  ];
 }
 
 function commitLink(repository, headSha, serverUrl = 'https://github.com') {
@@ -173,8 +176,9 @@ export function renderArtifactPanel(input) {
     '',
     '```bash',
     `npm install --ignore-scripts --save-exact ./${ARCHIVE_FILE}`,
-    stableRevertLine(stableBaseline),
     '```',
+    '',
+    ...stableRevertBlock(stableBaseline),
     '',
     '</details>',
     '',
@@ -225,14 +229,15 @@ export function renderDirectPreviewCard(input) {
     '#### Install in a project (and revert when done)',
     '',
     '```bash',
-    `npm install --ignore-scripts --save-exact ${downloadUrl}`,
-    stableRevertLine(stableBaseline),
+    `npm install --ignore-scripts --allow-remote=root --save-exact ${downloadUrl}`,
     '```',
+    '',
+    ...stableRevertBlock(stableBaseline),
     '',
     '#### Quick smoke test (isolated temp project)',
     '',
     '```bash',
-    ...smokeTestLines(`npm install --ignore-scripts --save-exact ${downloadUrl}`),
+    ...smokeTestLines(`npm install --ignore-scripts --allow-remote=root --save-exact ${downloadUrl}`),
     '```',
     '',
     '<details>',
@@ -366,8 +371,9 @@ export function renderReleasedPreviewCard(input) {
     lines.push(
       '```bash',
       `npm install --ignore-scripts --save-exact ${spec}`,
-      stableRevertLine(undefined),
       '```',
+      '',
+      ...stableRevertBlock(undefined),
       '',
       '<details>',
       '<summary>Quick smoke test (isolated temp project)</summary>',
@@ -387,8 +393,9 @@ export function renderReleasedPreviewCard(input) {
       '```bash',
       ...mirrorSetup,
       'npm install --ignore-scripts --save-exact "$preview_dir/$preview_file"',
-      stableRevertLine(undefined),
       '```',
+      '',
+      ...stableRevertBlock(undefined),
       '',
       '<details>',
       '<summary>Quick smoke test (isolated temp project)</summary>',
