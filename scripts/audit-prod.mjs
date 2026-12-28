@@ -168,15 +168,50 @@ export function evaluateAuditReport(report, options = {}) {
   return { ok: blocking.length === 0, blocking, suppressed };
 }
 
+/**
+ * Validate the spawnSync result of `npm audit` before parsing stdout.
+ * Accepts only exit statuses 0 (clean) and 1 (vulnerabilities found) with no signal.
+ * @param {{ error?: Error, signal?: string | null, status?: number | null, stderr?: string }} result
+ * @returns {{ ok: boolean, message?: string }}
+ */
+export function validateAuditProcessResult(result) {
+  if (!result || typeof result !== 'object') {
+    return { ok: false, message: 'Failed to execute npm audit: invalid process result' };
+  }
+  if (result.error) {
+    return { ok: false, message: `Failed to execute npm audit: ${result.error.message}` };
+  }
+  if (result.signal) {
+    return {
+      ok: false,
+      message: `npm audit terminated abnormally by signal ${result.signal}`,
+    };
+  }
+  if (result.status !== 0 && result.status !== 1) {
+    return {
+      ok: false,
+      message: `npm audit exited with unexpected status ${String(result.status)}`,
+    };
+  }
+  return { ok: true };
+}
+
 export function runAuditProd() {
-  const npmBin = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  const result = spawnSync(npmBin, ['audit', '--omit=dev', '--json'], {
+  const args = ['audit', '--omit=dev', '--json'];
+  const npmExecPath = process.env.npm_execpath;
+  const useExecPath = Boolean(npmExecPath && /\.[cm]?js$/i.test(npmExecPath));
+  const command = useExecPath ? process.execPath : process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  const spawnArgs = useExecPath ? [npmExecPath, ...args] : args;
+  const result = spawnSync(command, spawnArgs, {
     encoding: 'utf8',
     maxBuffer: 20 * 1024 * 1024,
+    shell: !useExecPath && process.platform === 'win32',
   });
 
-  if (result.error) {
-    console.error(`Failed to execute npm audit: ${result.error.message}`);
+  const processCheck = validateAuditProcessResult(result);
+  if (!processCheck.ok) {
+    if (result?.stderr) console.error(result.stderr.trim());
+    console.error(processCheck.message);
     process.exit(1);
   }
 

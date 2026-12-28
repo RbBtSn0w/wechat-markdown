@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { ALLOWLIST, evaluateAuditReport } from '../scripts/audit-prod.mjs';
+import {
+  ALLOWLIST,
+  evaluateAuditReport,
+  validateAuditProcessResult,
+} from '../scripts/audit-prod.mjs';
 
 function makeReport(vulnerabilities: Record<string, unknown>) {
   return { vulnerabilities };
@@ -120,5 +124,12 @@ describe('audit-prod allowlist gate', () => {
     expect(result.ok).toBe(false);
     expect(result.blocking).toHaveLength(1);
     expect(result.blocking[0].reason).toContain('outside allowed prefixes');
+  });
+
+  it('rejects abnormal npm audit termination (signal or unexpected exit status)', () => {
+    expect(validateAuditProcessResult({ status: 0, signal: null }).ok).toBe(true);
+    expect(validateAuditProcessResult({ status: 1, signal: null }).ok).toBe(true);
+    expect(validateAuditProcessResult({ status: null, signal: 'SIGTERM' }).ok).toBe(false);
+    expect(validateAuditProcessResult({ status: 2, signal: null }).ok).toBe(false);
   });
 });
